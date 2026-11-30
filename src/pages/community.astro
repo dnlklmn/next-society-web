@@ -1,0 +1,48 @@
+---
+/**
+ * Community: a new landing-page-linked subpage (footer) over the wiki's
+ * "Start here" share — the collection about joining and contributing, not a
+ * distinct wiki section of its own (checked live: there is no separate
+ * "Community" share on the wiki today).
+ *
+ * Unlike the Compendium-backed pages, this one keeps its child links pointing
+ * at the live wiki (doc.wikiUrl) rather than at this site's own /start/<slug>
+ * routes, which already render the same four documents. Deliberately lighter
+ * for now: a directory into the wiki, not a parallel rendering of it.
+ */
+import Page from "../layouts/Page.astro";
+import PageHead from "../components/PageHead.astro";
+import { collections, leadOf } from "../lib/wiki";
+
+const start = collections.find((c) => c.slug === "start")!;
+const lead = leadOf(start.documents[0].markdown, 220);
+---
+
+<Page title="Community" description={lead}>
+  <PageHead eyebrow="COMMUNITY" title="Community" lead={lead} />
+
+  <div class="bg-paper py-[16px] md:py-[24px]">
+    <div class="ns-container">
+      <section class="max-w-[68ch]">
+        <ol class="grid list-none gap-px bg-line p-0">
+          {start.documents.map((doc) => (
+            <li class="bg-paper">
+              <a
+                href={doc.wikiUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group flex items-baseline justify-between gap-[var(--ns-space-16)] py-[var(--ns-space-16)] no-underline"
+              >
+                <span class="ns-type-body font-medium text-ink group-hover:underline underline-offset-4">
+                  {doc.title}
+                </span>
+                <span aria-hidden="true" class="shrink-0 text-[20px] text-ink-muted transition-transform duration-150 group-hover:translate-x-1">↗</span>
+                <span class="sr-only">, opens in a new tab</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  </div>
+</Page>

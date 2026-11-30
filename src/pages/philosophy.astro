@@ -1,9 +1,29 @@
 ---
+/**
+ * Philosophy: renders the Compendium's "Part 1: Leitmotif" as a normal sub-page,
+ * then lists Part 1's own child documents as the way into the Compendium.
+ * See CompendiumPartPage.astro for why it looks this way.
+ */
 import Page from "../layouts/Page.astro";
-import DimensionPage from "../components/DimensionPage.astro";
-import { philosophy } from "../content/pages";
+import CompendiumPartPage from "../components/CompendiumPartPage.astro";
+import { collections, childrenOf, renderMarkdown, leadOf } from "../lib/wiki";
+
+const compendium = collections.find((c) => c.slug === "compendium")!;
+const doc = compendium.documents.find((d) => d.slug === "part-1-leitmotif")!;
+const children = childrenOf(compendium, doc.slug).map((child) => ({
+  title: child.title,
+  href: `/compendium/${child.slug}`,
+}));
+const html = renderMarkdown(doc.markdown);
+const lead = leadOf(doc.markdown);
 ---
 
-<Page title={philosophy.title} description={philosophy.lead}>
-  <DimensionPage {...philosophy} />
+<Page title="Philosophy" description={lead}>
+  <CompendiumPartPage
+    eyebrow="PHILOSOPHY"
+    doc={doc}
+    html={html}
+    children={children}
+    linksHeading="Read the pages in this part"
+  />
 </Page>

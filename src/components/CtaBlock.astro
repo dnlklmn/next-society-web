@@ -12,26 +12,21 @@ interface Action {
   appearance?: "filled" | "outline" | "inverse";
 }
 interface Props {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   body?: string;
   actions: Action[];
-  divider?: boolean;
 }
-const { eyebrow, title, body, actions, divider = true } = Astro.props;
+const { eyebrow, title, body, actions } = Astro.props;
 ---
 
+<!-- No hairline above this block: the lilac ground against the paper above it
+     is separation enough on its own. -->
 <section class="bg-lilac">
-  {divider && (
-    <div class="ns-container">
-      <span class="block h-px w-full bg-line"></span>
-    </div>
-  )}
-
   <div class="ns-container py-[52px] md:py-[64px]">
-    <p class="ns-type-eyebrow font-mono text-ink-muted">{eyebrow}</p>
+    {eyebrow && <p class="ns-type-eyebrow font-mono text-ink-muted">{eyebrow}</p>}
 
-    <h2 class="ns-type-cta mt-[var(--ns-space-16)] max-w-[1040px] font-medium text-ink">{title}</h2>
+    <h2 class={`ns-type-cta max-w-[1040px] font-medium text-ink ${eyebrow ? "mt-[var(--ns-space-16)]" : ""}`}>{title}</h2>
 
     {body && <p class="ns-type-body-intro mt-[var(--ns-space-24)] text-ink">{body}</p>}
 

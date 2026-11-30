@@ -1,15 +1,24 @@
 ---
 import { ClientRouter } from "astro:transitions";
 
+import { isBilingual, localeSwap } from "../content/links";
+
 import "../styles/global.css";
 
 interface Props {
   title: string;
   description: string;
   lang?: string;
+  /** True only for the two home pages (/ and /de). See the script at the bottom:
+   *  this is the one place a stored language preference can move someone, and only
+   *  on first entry to a tab, never on a page they followed a specific link to. */
+  isLanguageRoot?: boolean;
 }
-const { title, description, lang = "en" } = Astro.props;
+const { title, description, lang = "en", isLanguageRoot = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const showAlternates = isBilingual(Astro.url.pathname);
+const enPath = lang === "de" ? localeSwap(Astro.url.pathname) : Astro.url.pathname;
+const dePath = lang === "en" ? localeSwap(Astro.url.pathname) : Astro.url.pathname;
 
 // Preview builds ask crawlers to stay away. The wiki's "Start here" collection is
 // shared with indexing switched off, and the 3.5 design library is not published
@@ -37,8 +46,12 @@ const isPreview = import.meta.env.PREVIEW === "1" || import.meta.env.PUBLIC_PREV
     <meta property="og:locale" content={lang} />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <link rel="alternate" hreflang="en" href="https://nextsociety.ieb.net/" />
-    <link rel="alternate" hreflang="de" href="https://nextsociety.ieb.net/de/" />
+    {showAlternates && (
+      <>
+        <link rel="alternate" hreflang="en" href={new URL(enPath, Astro.site)} />
+        <link rel="alternate" hreflang="de" href={new URL(dePath, Astro.site)} />
+      </>
+    )}
 
     <!--
       Client-side navigation, so moving through the Compendium swaps the document
@@ -48,6 +61,49 @@ const isPreview = import.meta.env.PREVIEW === "1" || import.meta.env.PUBLIC_PREV
     -->
     <ClientRouter />
   </head>
+
+  {/*
+    Language persistence, in two parts, both deliberately narrow.
+
+    1. Every page load records which language it is. localStorage, not a cookie:
+       this is a static site with no server to read a cookie anyway, and a remembered
+       language is a per-visitor convenience, not state anyone else needs to see.
+
+    2. Only the two home pages ("/" and "/de") ever act on that record, and only
+       once per tab (a sessionStorage flag stops it firing again): if the stored
+       preference disagrees with the page you landed on, you are sent to the other
+       language's home page instead. Everywhere else on the site — every deep link,
+       every wiki page, every shared URL — is left alone. A link someone sent you
+       always opens in the language it was written in; only the bare homepage
+       guesses on your behalf, and only before you have told it otherwise within
+       this tab.
+  */}
+  <script define:vars={{ lang, isLanguageRoot }}>
+    try {
+      // Read the previously stored preference BEFORE overwriting it with this
+      // page's own language — otherwise there is nothing left to compare against.
+      const preferred = localStorage.getItem("ns_lang");
+      let redirecting = false;
+
+      if (isLanguageRoot) {
+        const alreadyRedirected = sessionStorage.getItem("ns_lang_redirected") === "1";
+
+        if (preferred && preferred !== lang && !alreadyRedirected) {
+          sessionStorage.setItem("ns_lang_redirected", "1");
+          location.replace(preferred === "de" ? "/de" : "/");
+          redirecting = true;
+        }
+      }
+
+      // location.replace() only schedules the navigation; this script keeps
+      // running until it returns. Skip the write when leaving, or the page we
+      // are bouncing FROM would overwrite the very preference that sent us there.
+      if (!redirecting) localStorage.setItem("ns_lang", lang);
+    } catch {
+      // Private browsing, storage disabled, etc. — the site works identically
+      // without persistence, it just stops remembering between visits.
+    }
+  </script>
   <body>
     <a
       href="#main"

@@ -1,0 +1,44 @@
+---
+/** Gemeinschaft: deutsche Fassung von community.astro. Die Linkziele bleiben die
+ *  Original-Wiki-Seiten (Englisch) — es gibt noch keine deutsche Übersetzung
+ *  dieses Wiki-Bereichs. */
+import Page from "../../layouts/Page.astro";
+import PageHead from "../../components/PageHead.astro";
+import { collections, getGermanDoc, leadOf } from "../../lib/wiki";
+
+const start = collections.find((c) => c.slug === "start")!;
+const firstDe = getGermanDoc("start", start.documents[0].slug);
+const lead = firstDe ? leadOf(firstDe.markdown, 220) : "";
+---
+
+<Page title="Gemeinschaft" description={lead} lang="de">
+  <PageHead eyebrow="GEMEINSCHAFT" title="Gemeinschaft" lead={lead} />
+
+  <div class="bg-paper py-[16px] md:py-[24px]">
+    <div class="ns-container">
+      <section class="max-w-[68ch]">
+        <ol class="grid list-none gap-px bg-line p-0">
+          {start.documents.map((doc) => {
+            const de = getGermanDoc("start", doc.slug);
+            return (
+              <li class="bg-paper">
+                <a
+                  href={doc.wikiUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="group flex items-baseline justify-between gap-[var(--ns-space-16)] py-[var(--ns-space-16)] no-underline"
+                >
+                  <span class="ns-type-body font-medium text-ink group-hover:underline underline-offset-4">
+                    {de?.title ?? doc.title}
+                  </span>
+                  <span aria-hidden="true" class="shrink-0 text-[20px] text-ink-muted transition-transform duration-150 group-hover:translate-x-1">↗</span>
+                  <span class="sr-only">, öffnet in neuem Tab</span>
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    </div>
+  </div>
+</Page>

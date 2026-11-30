@@ -1,9 +1,30 @@
 ---
+/**
+ * Playbook: Compendium "Part 3: Playbooks". Part 3 is currently a one-line stub
+ * with no child documents yet (the real playbook material lives scattered across
+ * the three missions' own Playbooks pages, not under Part 3 in the Compendium) —
+ * CompendiumPartPage simply omits the links section when there is nothing to list.
+ */
 import Page from "../layouts/Page.astro";
-import DimensionPage from "../components/DimensionPage.astro";
-import { playbook } from "../content/pages";
+import CompendiumPartPage from "../components/CompendiumPartPage.astro";
+import { collections, childrenOf, renderMarkdown, leadOf } from "../lib/wiki";
+
+const compendium = collections.find((c) => c.slug === "compendium")!;
+const doc = compendium.documents.find((d) => d.slug === "part-3-playbooks")!;
+const children = childrenOf(compendium, doc.slug).map((child) => ({
+  title: child.title,
+  href: `/compendium/${child.slug}`,
+}));
+const html = renderMarkdown(doc.markdown);
+const lead = leadOf(doc.markdown);
 ---
 
-<Page title={playbook.title} description={playbook.lead}>
-  <DimensionPage {...playbook} />
+<Page title="Playbook" description={lead || "The practical patterns practitioners can apply."}>
+  <CompendiumPartPage
+    eyebrow="PLAYBOOK"
+    doc={doc}
+    html={html}
+    children={children}
+    linksHeading="Read the pages in this part"
+  />
 </Page>

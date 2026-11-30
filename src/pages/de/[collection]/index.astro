@@ -1,0 +1,99 @@
+---
+/**
+ * German collection index. Mirrors src/pages/[collection]/index.astro, but only
+ * builds for collections the translation pass covers (collectionHasGerman), and
+ * renders each document's German title.
+ *
+ * Routes: /de/start /de/compendium /de/education /de/democracy /de/economy
+ */
+import Base from "../../../layouts/Base.astro";
+import SiteHeader from "../../../components/SiteHeader.astro";
+import SiteFooter from "../../../components/SiteFooter.astro";
+import PageHead from "../../../components/PageHead.astro";
+import {
+  collections,
+  brandSurface,
+  leadOf,
+  renderMarkdown,
+  localizeMarkdownLinks,
+  collectionHasGerman,
+  collectionTitleDe,
+  collectionIntroDe,
+  getGermanDoc,
+  isListed,
+} from "../../../lib/wiki";
+import { nav as navDe, footer as footerDe } from "../../../content/home.de";
+
+export function getStaticPaths() {
+  return collections
+    .filter((collection) => collectionHasGerman(collection))
+    .map((collection) => ({
+      params: { collection: collection.slug },
+      props: { collection },
+    }));
+}
+
+const { collection } = Astro.props;
+const listedDocs = collection.documents.filter((doc) => isListed(collection, doc));
+const titleDe = collectionTitleDe(collection);
+const firstDoc = collection.documents[0];
+const firstDe = firstDoc ? getGermanDoc(collection.slug, firstDoc.slug) : null;
+// Falls back to the English intro (localized links only) for a collection the
+// translation pass hasn't reached yet, rather than showing nothing.
+const introMd = collectionIntroDe(collection) ?? collection.intro;
+const introHtml = introMd ? renderMarkdown(localizeMarkdownLinks(introMd)) : null;
+const lead = introMd
+  ? leadOf(introMd, 200)
+  : firstDe
+    ? leadOf(firstDe.markdown, 200)
+    : "";
+---
+
+<Base
+  title={`${titleDe} — Next. Society`}
+  description={lead || `${titleDe}, offen im Next.-Society-Wiki entwickelt.`}
+  lang="de"
+>
+  <SiteHeader overlay={false} solid lang="de" nav={navDe} wikiLabel="Zum Wiki" menuLabel="Menü" />
+
+  <main id="main">
+    <PageHead
+      title={titleDe}
+      lead={introHtml ? undefined : lead}
+      surface={brandSurface[collection.brand]}
+    />
+
+    <div class="bg-paper py-[16px] md:py-[24px]">
+      <div class="ns-container">
+        {introHtml && <article class="ns-prose" set:html={introHtml} />}
+
+        <ol class={`grid list-none gap-px bg-line p-0 ${introHtml ? "mt-[56px] md:mt-[72px]" : ""}`}>
+          {listedDocs.map((doc) => {
+            const de = getGermanDoc(collection.slug, doc.slug);
+            return (
+              <li class="bg-paper">
+                <a
+                  href={`/de/${collection.slug}/${doc.slug}`}
+                  class="group flex items-baseline gap-[var(--ns-space-16)] py-[var(--ns-space-16)] no-underline md:py-[var(--ns-space-20)]"
+                  style={`--depth: ${Math.min(doc.depth, 3)}`}
+                >
+                  <span
+                    class="ns-type-dimension min-w-0 font-medium text-ink group-hover:underline underline-offset-4"
+                    style="margin-inline-start: calc(var(--depth) * 16px)"
+                  >
+                    {de?.title ?? doc.title}
+                  </span>
+                  <span class="ns-type-eyebrow ml-auto hidden shrink-0 font-mono text-ink-muted sm:block">
+                    {doc.status ? doc.status.toUpperCase() : ""}
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </div>
+  </main>
+
+  <SiteFooter footer={footerDe} />
+</Base>

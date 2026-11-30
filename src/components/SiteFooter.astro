@@ -1,14 +1,18 @@
 ---
 /** NS 3.5/Section/Footer  (Figma node 0:868 desktop, 0:877 mobile) */
-import { footer } from "../content/home";
+import { footer as defaultFooter } from "../content/home";
 import { isExternal } from "../content/links";
+
+interface Props {
+  /** Defaults to the English footer copy; German pages pass the translated one. */
+  footer?: typeof defaultFooter;
+}
+const { footer = defaultFooter } = Astro.props;
 ---
 
+<!-- No hairline above the footer either: the stone ground against whatever sits
+     above it (lilac on most pages, paper on wiki pages) is separation enough. -->
 <footer class="bg-stone">
-  <div class="ns-container">
-    <span class="block h-px w-full bg-line"></span>
-  </div>
-
   <div class="ns-container grid gap-[var(--ns-space-24)] py-[48px] md:grid-cols-[1fr_auto]">
     <div>
       <p class="ns-type-body text-ink">{footer.statement}</p>

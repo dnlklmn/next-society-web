@@ -1,0 +1,77 @@
+---
+/**
+ * One wiki document in German, with the collection's (German) table of contents
+ * beside it. Mirrors src/pages/[collection]/[doc].astro.
+ *
+ * Only builds pages for documents the translation pass covers — see
+ * src/data/translations.de.ts. A document added to the wiki after this pass was
+ * done simply does not get a /de/ route until it is translated too.
+ *
+ * Routes: /de/compendium/what-are-economies-actually-for, /de/economy/about, ...
+ */
+import Base from "../../../layouts/Base.astro";
+import SiteHeader from "../../../components/SiteHeader.astro";
+import SiteFooter from "../../../components/SiteFooter.astro";
+import WikiMeta from "../../../components/WikiMeta.astro";
+import CollectionNav from "../../../components/CollectionNav.astro";
+import {
+  collections,
+  renderMarkdown,
+  leadOf,
+  getGermanDoc,
+  localizeMarkdownLinks,
+  hasCustomRoute,
+} from "../../../lib/wiki";
+import { nav as navDe, footer as footerDe } from "../../../content/home.de";
+
+export function getStaticPaths() {
+  return collections.flatMap((collection) =>
+    collection.documents
+      .filter((doc) => getGermanDoc(collection.slug, doc.slug) && !hasCustomRoute(collection, doc))
+      .map((doc) => ({
+        params: { collection: collection.slug, doc: doc.slug },
+        props: { collection, doc },
+      })),
+  );
+}
+
+const { collection, doc } = Astro.props;
+const de = getGermanDoc(collection.slug, doc.slug)!;
+const localizedMarkdown = localizeMarkdownLinks(de.markdown);
+const html = renderMarkdown(localizedMarkdown);
+const lead = leadOf(de.markdown);
+---
+
+<Base title={`${de.title} — Next. Society`} description={lead} lang="de">
+  <SiteHeader overlay={false} solid lang="de" nav={navDe} wikiLabel="Zum Wiki" menuLabel="Menü" />
+
+  <main id="main" class="bg-paper pb-[48px] pt-[32px] md:pb-[64px] md:pt-[48px]">
+    <div class="ns-container lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-[64px]">
+      <CollectionNav collection={collection} current={doc.slug} lang="de" />
+
+      <div class="min-w-0 pt-[32px] lg:pt-0">
+        <h1 class="ns-type-section-sm max-w-[20ch] font-medium text-ink">
+          {de.title}
+        </h1>
+
+        <article class="ns-prose mt-[40px]" set:html={html} />
+
+        <div class="max-w-[68ch]">
+          <WikiMeta status={doc.status} reviewed={doc.reviewed} wikiUrl={doc.wikiUrl} lang="de" />
+        </div>
+
+        <!--
+          Machine-translation notice. Quiet, same visual register as WikiMeta: no
+          badge, no icon. Said once, here, rather than on every page in the nav,
+          because it is true of the whole /de/ wiki section, not a property of any
+          one document.
+        -->
+        <p class="mt-[var(--ns-space-16)] max-w-[68ch] text-[13px] leading-[19px] text-ink-muted">
+          Maschinell aus dem Englischen übersetzt, nicht von Muttersprachler:innen geprüft. Das englische Original ist über den Link oben erreichbar.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <SiteFooter footer={footerDe} />
+</Base>

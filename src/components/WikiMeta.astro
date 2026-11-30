@@ -1,33 +1,28 @@
 ---
 /**
- * The provenance line on a wiki-rendered page.
- *
- * Shows where the page came from and how ripe it is. "Status" is the wiki's own
- * Jungle / Garden / Park convention; showing it is honest about a living document
- * and saves a reader from mistaking a draft for settled text.
+ * One quiet line under a wiki-rendered document: where it is in the wiki's own
+ * Jungle / Garden / Park ripeness, and a plain link back to it. No icon, no second
+ * verb ("discuss") invented beyond what the link actually does.
  */
 interface Props {
   status?: string;
   reviewed?: string;
   wikiUrl: string;
+  lang?: "en" | "de";
 }
-const { status, reviewed, wikiUrl } = Astro.props;
+const { status, reviewed, wikiUrl, lang = "en" } = Astro.props;
+
+// Jungle/Garden/Park is the wiki's own vocabulary, not translated — same choice
+// made everywhere else on this site.
+const parts = [status, reviewed && `${lang === "de" ? "geprüft" : "reviewed"} ${reviewed}`].filter(Boolean);
+const editLabel = lang === "de" ? "Im Wiki bearbeiten" : "Edit in the wiki";
+const srSuffix = lang === "de" ? ", öffnet in neuem Tab" : ", opens in a new tab";
 ---
 
-<div class="mt-[56px] border-t border-line pt-[var(--ns-space-24)]">
-  <p class="ns-type-eyebrow font-mono text-ink-muted">
-    {status && <span>STATUS: {status.toUpperCase()}</span>}
-    {status && reviewed && <span aria-hidden="true"> · </span>}
-    {reviewed && <span>REVIEWED: {reviewed}</span>}
-  </p>
-  <a
-    href={wikiUrl}
-    target="_blank"
-    rel="noopener noreferrer"
-    class="ns-type-action mt-[var(--ns-space-12)] inline-flex items-center gap-[var(--ns-space-12)] text-ink no-underline hover:underline underline-offset-4"
-  >
-    Edit or discuss this page in the wiki
-    <span aria-hidden="true" class="text-[21px] leading-[24px]">↗</span>
-    <span class="sr-only">, opens in a new tab</span>
+<p class="mt-[56px] border-t border-line pt-[var(--ns-space-24)] text-[14px] leading-[20px] text-ink-muted">
+  {parts.length > 0 && <span>{parts.join(", ")} · </span>}
+  <a href={wikiUrl} target="_blank" rel="noopener noreferrer" class="text-ink no-underline hover:underline underline-offset-4">
+    {editLabel}
   </a>
-</div>
+  <span class="sr-only">{srSuffix}</span>
+</p>

@@ -8,14 +8,18 @@
  * mission (Next.Research, next.infra issue #20) does not need a layout rewrite.
  */
 import WikiCard from "./WikiCard.astro";
-import { themes } from "../content/home";
+import { themes as defaultThemes } from "../content/home";
+interface Props {
+  data?: typeof defaultThemes;
+  lang?: "en" | "de";
+}
+const { data: themes = defaultThemes, lang = "en" } = Astro.props;
+
 ---
 
 <section class="bg-light py-[64px] md:py-[96px]">
   <div class="ns-container">
-    <p class="ns-type-eyebrow font-mono text-ink-muted">{themes.eyebrow}</p>
-
-    <div class="mt-[var(--ns-space-16)] flex flex-col justify-between gap-[var(--ns-space-24)] md:flex-row md:items-end">
+    <div class="flex flex-col justify-between gap-[var(--ns-space-24)] md:flex-row md:items-end">
       <h2 class="ns-type-section-sm font-medium text-ink">
         {themes.title.map((line) => <span class="block">{line}</span>)}
       </h2>
@@ -25,7 +29,7 @@ import { themes } from "../content/home";
     </div>
 
     <div class="mt-[48px] grid gap-[var(--ns-space-24)] [grid-template-columns:repeat(auto-fit,minmax(300px,1fr))]">
-      {themes.cards.map((card) => <WikiCard {...card} />)}
+      {themes.cards.map((card) => <WikiCard {...card} lang={lang} />)}
     </div>
   </div>
 </section>

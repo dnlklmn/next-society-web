@@ -17,7 +17,12 @@
  * design's overlay look now that the header occupies flow.
  */
 import Button from "./Button.astro";
-import { hero } from "../content/home";
+import { hero as defaultHero } from "../content/home";
+interface Props {
+  data?: typeof defaultHero;
+}
+const { data: hero = defaultHero } = Astro.props;
+
 ---
 
 <section class="relative isolate -mt-[var(--ns-header-h)] min-h-[840px] overflow-hidden bg-hero md:h-[var(--ns-hero-height)] md:min-h-0">

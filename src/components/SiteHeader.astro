@@ -20,14 +20,28 @@
  */
 import BrandLockup from "./BrandLockup.astro";
 import Button from "./Button.astro";
-import { nav } from "../content/home";
-import { site, wiki, isExternal } from "../content/links";
+import { nav as defaultNav } from "../content/home";
+import { wiki, isExternal, localeSwap } from "../content/links";
 
 interface Props {
   overlay?: boolean;
   solid?: boolean;
+  lang?: "en" | "de";
+  /** Defaults to the English nav; German pages pass the translated one. */
+  nav?: typeof defaultNav;
+  wikiLabel?: string;
+  menuLabel?: string;
 }
-const { overlay = true, solid = false } = Astro.props;
+const {
+  overlay = true,
+  solid = false,
+  lang = "en",
+  nav = defaultNav,
+  wikiLabel = "Read the wiki",
+  menuLabel = "Menu",
+} = Astro.props;
+
+const otherLangHref = localeSwap(Astro.url.pathname);
 
 const tone = solid ? "brand" : "light";
 const linkColor = solid ? "text-ink" : "text-paper";
@@ -51,7 +65,7 @@ const panelGround = solid ? "bg-paper border-line" : "bg-hero border-paper/10";
 >
   <div class="ns-container flex h-[var(--ns-header-h)] items-center justify-between">
     <a href="/" class="no-underline" aria-label="Next. Society, home">
-      <BrandLockup brand="society" tone={tone} size="small" />
+      <BrandLockup brand="society" tone={tone} size="small" nameOnly />
     </a>
 
     <nav aria-label="Primary" class="hidden items-center gap-[40px] lg:flex">
@@ -67,8 +81,17 @@ const panelGround = solid ? "bg-paper border-line" : "bg-hero border-paper/10";
       ))}
 
       <span class={`flex items-center gap-[10px] text-[13px] leading-[22px] ${linkColor}`}>
-        <span aria-current="true" class="font-medium">EN</span>
-        <a href={site.de} hreflang="de" class={`font-normal ${linkColor} no-underline hover:underline underline-offset-4`}>DE</a>
+        {lang === "en" ? (
+          <>
+            <span aria-current="true" class="font-medium">EN</span>
+            <a href={otherLangHref} hreflang="de" class={`font-normal ${linkColor} no-underline hover:underline underline-offset-4`}>DE</a>
+          </>
+        ) : (
+          <>
+            <a href={otherLangHref} hreflang="en" class={`font-normal ${linkColor} no-underline hover:underline underline-offset-4`}>EN</a>
+            <span aria-current="true" class="font-medium">DE</span>
+          </>
+        )}
       </span>
     </nav>
 
@@ -87,7 +110,7 @@ const panelGround = solid ? "bg-paper border-line" : "bg-hero border-paper/10";
     <details data-nav class="group lg:hidden">
       <summary
         class={`flex h-[44px] w-[44px] cursor-pointer list-none items-center justify-center rounded-ns ${linkColor} [&::-webkit-details-marker]:hidden`}
-        aria-label="Menu"
+        aria-label={menuLabel}
       >
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
           <path class="group-open:hidden" d="M3 6h18M3 12h18M3 18h18" />
@@ -115,14 +138,24 @@ const panelGround = solid ? "bg-paper border-line" : "bg-hero border-paper/10";
             rel="noopener noreferrer"
             class={`border-b ${solid ? "border-line" : "border-paper/10"} py-[var(--ns-space-16)] text-[17px] font-medium ${linkColor} no-underline`}
           >
-            Read the wiki <span aria-hidden="true">↗</span>
+            {wikiLabel} <span aria-hidden="true">↗</span>
             <span class="sr-only">, opens in a new tab</span>
           </a>
 
           <span class={`flex items-center gap-[12px] py-[var(--ns-space-16)] text-[15px] ${linkColor}`}>
-            <span aria-current="true" class="font-medium">EN</span>
-            <span aria-hidden="true" class="opacity-40">/</span>
-            <a href={site.de} hreflang="de" class={`font-normal ${linkColor} no-underline`}>DE</a>
+            {lang === "en" ? (
+              <>
+                <span aria-current="true" class="font-medium">EN</span>
+                <span aria-hidden="true" class="opacity-40">/</span>
+                <a href={otherLangHref} hreflang="de" class={`font-normal ${linkColor} no-underline`}>DE</a>
+              </>
+            ) : (
+              <>
+                <a href={otherLangHref} hreflang="en" class={`font-normal ${linkColor} no-underline`}>EN</a>
+                <span aria-hidden="true" class="opacity-40">/</span>
+                <span aria-current="true" class="font-medium">DE</span>
+              </>
+            )}
           </span>
 
           <Button

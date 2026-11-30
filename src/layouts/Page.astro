@@ -7,28 +7,28 @@ import Base from "./Base.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import CtaBlock from "../components/CtaBlock.astro";
-import { takePart } from "../content/pages";
+import { takePart as takePartEn } from "../content/pages";
+import { takePart as takePartDe } from "../content/pages.de";
+import { nav as navDe, footer as footerDe } from "../content/home.de";
 
 interface Props {
   title: string;
   description: string;
   showCta?: boolean;
+  lang?: "en" | "de";
 }
-const { title, description, showCta = true } = Astro.props;
+const { title, description, showCta = true, lang = "en" } = Astro.props;
+
+const takePart = lang === "de" ? takePartDe : takePartEn;
 ---
 
-<Base title={`${title} — Next. Society`} description={description}>
-  <SiteHeader overlay={false} solid />
+<Base title={`${title} — Next. Society`} description={description} lang={lang}>
+  <SiteHeader overlay={false} solid lang={lang} nav={lang === "de" ? navDe : undefined} wikiLabel={lang === "de" ? "Zum Wiki" : undefined} menuLabel={lang === "de" ? "Menü" : undefined} />
   <main id="main">
     <slot />
   </main>
   {showCta && (
-    <CtaBlock
-      eyebrow={takePart.eyebrow}
-      title={takePart.title}
-      body={takePart.body}
-      actions={takePart.actions}
-    />
+    <CtaBlock title={takePart.title} body={takePart.body} actions={takePart.actions} />
   )}
-  <SiteFooter />
+  <SiteFooter footer={lang === "de" ? footerDe : undefined} />
 </Base>

@@ -1,0 +1,44 @@
+---
+/** Presse: deutsche Fassung von press.astro. */
+import Page from "../../layouts/Page.astro";
+import CompendiumPartPage from "../../components/CompendiumPartPage.astro";
+import { getCollection, renderMarkdown, leadOf, getGermanDoc, localizeMarkdownLinks } from "../../lib/wiki";
+
+const collection = getCollection("start")!;
+const docEn = collection.documents.find((d) => d.slug === "press-kit")!;
+const de = getGermanDoc("start", docEn.slug)!;
+const doc = { ...docEn, title: de.title };
+const html = renderMarkdown(localizeMarkdownLinks(de.markdown));
+const lead = leadOf(de.markdown, 200);
+
+const downloads = [
+  { label: "Logo — SVG", href: "/assets/press/logo.svg" },
+  { label: "Logo — PNG", href: "/assets/press/logo.png" },
+  { label: "Pressematerial herunterladen", href: "/assets/press/next-economy-press-kit.zip", primary: true },
+];
+---
+
+<Page title={de.title} description={lead} lang="de">
+  <CompendiumPartPage eyebrow="PRESSE" doc={doc} html={html} children={[]} linksHeading="" lang="de" />
+
+  <div class="bg-paper pb-[16px] md:pb-[24px]">
+    <div class="ns-container">
+      <div class="flex max-w-[68ch] flex-wrap gap-[var(--ns-space-16)]">
+        {downloads.map((file) => (
+          <a
+            href={file.href}
+            download
+            class={`ns-type-action inline-flex h-[56px] min-w-[163px] items-center justify-between gap-[var(--ns-space-12)] rounded-ns pl-[var(--ns-space-20)] pr-[var(--ns-space-16)] no-underline transition-colors duration-150 md:min-w-[184px] ${
+              file.primary
+                ? "border border-society bg-society text-paper hover:bg-ink"
+                : "border border-society bg-transparent text-society hover:bg-society hover:text-paper"
+            }`}
+          >
+            <span class="whitespace-nowrap">{file.label}</span>
+            <span aria-hidden="true" class="text-[21px] leading-[24px]">↓</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</Page>

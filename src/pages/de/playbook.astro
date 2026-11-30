@@ -1,0 +1,29 @@
+---
+/** Leitfaden: deutsche Fassung von playbook.astro. Teil 3 hat noch keine
+ *  Unterseiten (siehe playbook.astro), daher entfällt die Linkliste auch hier. */
+import Page from "../../layouts/Page.astro";
+import CompendiumPartPage from "../../components/CompendiumPartPage.astro";
+import { collections, childrenOf, renderMarkdown, leadOf, getGermanDoc, localizeMarkdownLinks } from "../../lib/wiki";
+
+const compendium = collections.find((c) => c.slug === "compendium")!;
+const docEn = compendium.documents.find((d) => d.slug === "part-3-playbooks")!;
+const de = getGermanDoc("compendium", docEn.slug)!;
+const doc = { ...docEn, title: de.title };
+const children = childrenOf(compendium, docEn.slug).map((child) => ({
+  title: getGermanDoc("compendium", child.slug)?.title ?? child.title,
+  href: `/de/compendium/${child.slug}`,
+}));
+const html = renderMarkdown(localizeMarkdownLinks(de.markdown));
+const lead = leadOf(de.markdown);
+---
+
+<Page title="Leitfaden" description={lead || "Die praktischen Muster, die Praktiker:innen anwenden können."} lang="de">
+  <CompendiumPartPage
+    eyebrow="LEITFADEN"
+    doc={doc}
+    html={html}
+    children={children}
+    linksHeading="Lies die Seiten in diesem Teil"
+    lang="de"
+  />
+</Page>

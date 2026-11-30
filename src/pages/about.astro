@@ -1,18 +1,20 @@
 ---
+/**
+ * About Us. Renders the "About Us" document from the "start" wiki collection
+ * (next.ieb.net/s/society) rather than hand-authored copy — see
+ * CompendiumPartPage.astro and lib/wiki.ts (hasCustomRoute) for why this has
+ * its own route instead of an auto-generated /start/about-us one.
+ */
 import Page from "../layouts/Page.astro";
-import PageHead from "../components/PageHead.astro";
-import ProseSection from "../components/ProseSection.astro";
-import { about } from "../content/pages";
+import CompendiumPartPage from "../components/CompendiumPartPage.astro";
+import { getCollection, renderMarkdown, leadOf } from "../lib/wiki";
+
+const collection = getCollection("start")!;
+const doc = collection.documents.find((d) => d.slug === "about-us")!;
+const html = renderMarkdown(doc.markdown);
+const lead = leadOf(doc.markdown, 200);
 ---
 
-<Page title={about.title} description={about.sections[0].body}>
-  <PageHead eyebrow={about.eyebrow} title={about.title} lead={about.sections[0].body} />
-
-  <div class="bg-paper py-[16px] md:py-[24px]">
-    <div class="ns-container">
-      {about.sections.slice(1).map((section) => (
-        <ProseSection title={section.title} body={section.body} />
-      ))}
-    </div>
-  </div>
+<Page title={doc.title} description={lead}>
+  <CompendiumPartPage eyebrow="ABOUT US" doc={doc} html={html} children={[]} linksHeading="" />
 </Page>

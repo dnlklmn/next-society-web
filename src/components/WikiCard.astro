@@ -19,9 +19,10 @@ interface Props {
   href: string;
   image: string;
   alt: string;
+  lang?: "en" | "de";
 }
 
-const { brand, headline, category, linkLabel, href, image, alt } = Astro.props;
+const { brand, headline, category, linkLabel, href, image, alt, lang = "en" } = Astro.props;
 
 const surfaces = {
   education: "bg-surface-education",
@@ -34,9 +35,9 @@ const surfaces = {
   href={href}
   target="_blank"
   rel="noopener noreferrer"
-  class={`group flex min-h-[520px] flex-col rounded-ns p-[var(--ns-space-24)] no-underline md:min-h-[560px] ${surfaces[brand]} transition-shadow duration-200 hover:shadow-[var(--ns-shadow-cut-paper)]`}
+  class={`group flex min-h-[520px] flex-col rounded-ns p-[var(--ns-space-24)] no-underline md:min-h-[560px] ${surfaces[brand]} transition-shadow duration-200 hover:shadow-[var(--ns-shadow-card-hover)]`}
 >
-  <BrandLockup brand={brand} />
+  <BrandLockup brand={brand} lang={lang} />
 
   <img
     src={image}

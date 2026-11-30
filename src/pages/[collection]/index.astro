@@ -7,7 +7,7 @@ import Base from "../../layouts/Base.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import SiteFooter from "../../components/SiteFooter.astro";
 import PageHead from "../../components/PageHead.astro";
-import { collections, brandSurface, leadOf } from "../../lib/wiki";
+import { collections, brandSurface, leadOf, renderMarkdown, isListed } from "../../lib/wiki";
 
 export function getStaticPaths() {
   return collections.map((collection) => ({
@@ -17,9 +17,13 @@ export function getStaticPaths() {
 }
 
 const { collection } = Astro.props;
-const lead = collection.documents.length
-  ? leadOf(collection.documents[0].markdown, 200)
-  : "";
+const listedDocs = collection.documents.filter((doc) => isListed(collection, doc));
+const introHtml = collection.intro ? renderMarkdown(collection.intro) : null;
+const lead = collection.intro
+  ? leadOf(collection.intro, 200)
+  : collection.documents.length
+    ? leadOf(collection.documents[0].markdown, 200)
+    : "";
 ---
 
 <Base
@@ -29,17 +33,21 @@ const lead = collection.documents.length
   <SiteHeader overlay={false} solid />
 
   <main id="main">
+    <!-- No lead line here when the intro renders below: it opens with the same
+         sentence, so showing it twice would just repeat it (same reasoning as
+         CompendiumPartPage). -->
     <PageHead
-      eyebrow="FROM THE WIKI"
       title={collection.title}
-      lead={lead}
+      lead={introHtml ? undefined : lead}
       surface={brandSurface[collection.brand]}
     />
 
-    <div class="bg-paper py-[56px] md:py-[72px]">
+    <div class="bg-paper py-[16px] md:py-[24px]">
       <div class="ns-container">
-        <ol class="grid list-none gap-px bg-line p-0">
-          {collection.documents.map((doc) => (
+        {introHtml && <article class="ns-prose" set:html={introHtml} />}
+
+        <ol class={`grid list-none gap-px bg-line p-0 ${introHtml ? "mt-[56px] md:mt-[72px]" : ""}`}>
+          {listedDocs.map((doc) => (
             <li class="bg-paper">
               <a
                 href={`/${collection.slug}/${doc.slug}`}
@@ -62,7 +70,7 @@ const lead = collection.documents.length
           ))}
         </ol>
 
-        {collection.documents.length === 0 && (
+        {listedDocs.length === 0 && (
           <p class="ns-type-body text-ink-muted">
             Nothing published from this collection yet.
           </p>

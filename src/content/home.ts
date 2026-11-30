@@ -13,9 +13,9 @@ export const nav = {
     // goes instead: the Compendium, rendered from the wiki on this site. The theme
     // cards still go to the wiki itself, as designed.
     { label: "Compendium", href: "/compendium" },
-    { label: "Philosophy", href: site.philosophy },
-    { label: "Mission", href: site.mission },
-    { label: "Playbook", href: site.playbook },
+    { label: "Education", href: "/education" },
+    { label: "Democracy", href: "/democracy" },
+    { label: "Economy", href: "/economy" },
   ],
   cta: { label: "Get involved", href: wiki.root },
 };
@@ -31,13 +31,11 @@ export const hero = {
 };
 
 export const idea = {
-  eyebrow: "01 / THE IDEA",
   title: "What it is",
   body: "The Next. Society is a shared, evolving body of work about a simple question. What changes when an economy is organized around flourishing rather than extraction. It is not a book by one author. It is a collective effort by practitioners, consultants, and organizations who already run their work this way and are putting what they know into one place.",
 };
 
 export const themes = {
-  eyebrow: "02 / EXPLORE THE THEMES",
   title: ["One society.", "Three perspectives."],
   intro: ["Find your starting point here.", "Go deeper in the wikis."],
   cards: [
@@ -72,7 +70,6 @@ export const themes = {
 };
 
 export const manifesto = {
-  eyebrow: "03 / THE MANIFESTO",
   title: "The three dimensions",
   intro: "The work is organized in three dimensions, each developed openly in the wiki.",
   dimensions: [
@@ -98,7 +95,6 @@ export const manifesto = {
 };
 
 export const participation = {
-  eyebrow: "04 / OPEN TO EVERYONE",
   title: "Read the work in the wiki, or find your way to take part.",
   body: "Reading is open to everyone.",
   actions: [
@@ -111,6 +107,7 @@ export const footer = {
   statement: "Next.Society. A living, practitioner-led manifesto.",
   openLine: { label: "Built in the open at next.ieb.net", href: wiki.root },
   links: [
+    { label: "Community", href: "/community" },
     { label: "Press Kit", href: site.press },
     { label: "About Us", href: site.about },
     { label: "Imprint", href: site.imprint },

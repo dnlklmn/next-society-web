@@ -9,3 +9,6 @@ public/assets/wiki/
 
 # Stray local file, not part of the site.
 logo/
+
+# Outline API token for write access (scripts/wiki-write.mjs). Never committed.
+.env

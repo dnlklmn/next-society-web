@@ -25,6 +25,14 @@ src/pages/index.astro      the home page: six sections, nothing else
 public/assets/             artwork exported from Figma
 ```
 
+## Card hover
+
+The theme cards' hover elevation (`--ns-shadow-card-hover` in `tokens.css`) is a
+y-only offset, large blur, faint shadow — not the `--ns-shadow-cut-paper` material
+effect reused from the illustration trim, which has its own x+y offset and was the
+wrong tool for a hover cue. Tuned down once already on request: currently
+`0 14px 28px -8px #0a0f0d0f` (14px down, 28px blur, 6% opacity).
+
 ## Behaviour
 
 The header is **sticky on every page, and never changes colour**. Over the home page
@@ -135,6 +143,20 @@ Each one is a judgement call, not an oversight. Reverse any of them freely.
   replace `public/assets/card-*.jpg`, nothing else.
 - The library is local and unpublished in Figma.
 
+## Invented chrome, removed
+
+Early versions of the wiki-rendered pages added more than the Figma library asked
+for: a breadcrumb eyebrow repeating the collection name above every document title,
+a Previous/Next footer nav duplicating what the sidebar already showed, and a
+provenance line dressed up with uppercase labels ("STATUS: PARK · REVIEWED: ...")
+and a "discuss" verb nobody asked the page to offer. All of that is gone. A document
+page is now: title, prose, one quiet line ("Park · Edit in the wiki"). The sidebar
+(`CollectionNav`) is the only navigation; nothing repeats it.
+
+The numbered "NN / THE MANIFESTO"-style eyebrow stays **only** where Figma actually
+specifies it (the home page's own sections) — it is not a general-purpose label to
+sprinkle on every new page the library didn't design.
+
 ## Known issue to decide
 
 On mobile the headline sits directly over the artwork, and over the lighter paper
@@ -241,17 +263,74 @@ wiki where it belongs.
 
 ## Ported pages
 
-The six pages the old static site had, rebuilt in the 3.5 style:
+The pages the old static site had, rebuilt in the 3.5 style:
 
 | Route | Built from | Notes |
 |---|---|---|
-| `/philosophy` `/mission` `/playbook` | the old dimension pages | Numbered manifesto eyebrow, lead, CTA row, ported prose, then a link into the matching Compendium part |
+| `/philosophy` `/mission` `/playbook` | — | **Redirects**, not pages. See below. |
 | `/about` | `about.html` | |
 | `/press` | `press.html` | Key facts as a divided list; logo and press kit as downloads |
 | `/imprint` | `imprint.html` | German legal text reproduced **verbatim**, in a `lang="de"` block, with no take-part CTA |
 
-Copy lives in `src/content/pages.ts`. Nav and footer now point at these internal
-routes instead of the old live `.html` pages.
+Copy lives in `src/content/pages.ts`. Nav and footer point at these internal routes
+instead of the old live `.html` pages.
+
+### Philosophy, Mission and Playbook render the Compendium's Parts, as sub-pages
+
+These three used to be hand-written pages, duplicating prose that was better
+written, and separately maintained, in the Compendium. They were briefly redirects
+straight into the Compendium's own three-column reading view — simpler, but it
+meant landing on "Philosophy" dropped you into the Compendium's own sidebar and
+layout with no sense of having arrived at a distinct page.
+
+They are real sub-pages again (`src/components/CompendiumPartPage.astro`, used by
+`philosophy.astro` / `mission.astro` / `playbook.astro` and their `/de/` twins):
+each renders the matching Compendium Part document (`part-1-leitmotif`,
+`part-2-missions`, `part-3-playbooks`) using the same page-head/prose shape as
+About/Press/Imprint, then lists that Part's own child documents as plain links —
+"the pages of the compendium" the Part actually covers. Still one place to edit
+the prose: the wiki document. Playbook's list is empty today because Part 3 is
+still a one-line stub with no children in the wiki (the real playbook material
+lives scattered across the missions' own Playbooks pages instead) — the component
+simply omits the section rather than showing an empty box.
+
+The eyebrow above the title is a plain word ("PHILOSOPHY" / "MISSION" /
+"PLAYBOOK"), matching the convention already set by About/Press/Imprint — not the
+numbered "NN / LABEL" pattern removed from the home page. The `<h1>` stays the
+wiki document's real title ("Part 1: Leitmotif"), same as every other
+wiki-rendered page: the eyebrow carries the design's name, the title carries the
+wiki's own name, and both are visible rather than one overwriting the other.
+
+**No longer in the header nav** — swapped out for Education/Democracy/Economy
+(below), which now carry the site's primary mission-facing navigation instead.
+Still reachable: linked from the home page's "The three dimensions" section, and
+at their own URLs.
+
+## Education, Democracy, Economy — now in the header nav
+
+The header's three mission-facing nav items are `/education`, `/democracy`,
+`/economy` — this site's own rendering of what lives at `next.ieb.net/s/education`
+etc, which already existed (`src/pages/[collection]/index.astro` /
+`[collection]/[doc].astro`, built for every collection in `wiki.config.mjs`).
+Clicking "Education" in the nav was previously a bare word with nowhere obvious to
+go; now it's the primary way into that mission's wiki content, rendered on this
+site rather than linking out.
+
+## Community
+
+A new page (`community.astro`, `de/community.astro`), linked from the home page's
+footer. Checked live first: there is no separate "Community" share on the wiki —
+the closest fit is the "society" share (title "Next Society - Start here"),
+which is exactly this site's existing `/start` collection (First Steps, Charter,
+Contributing, Ways to contribute).
+
+Deliberately lighter than the Compendium-backed pages: shows the collection's own
+lead paragraph as an intro ("the contents of the wiki"), then lists its four
+documents as plain links — but straight out to the live wiki (`doc.wikiUrl`,
+`target="_blank"`) rather than to this site's own already-existing `/start/<slug>`
+pages that render the same four documents. "For now linking to the wiki," as
+asked; the same pattern the home page's theme cards already use for
+Education/Democracy/Economy.
 
 ### Two content problems carried over, not introduced
 
@@ -264,11 +343,61 @@ routes instead of the old live `.html` pages.
 2. **The press contact is still a placeholder** — "[Confirm name], [confirm email]".
    That is live on the old site today. Carried over rather than invented.
 
+## German
+
+The old site's `/de/` mirror is ported: `/de/`, `/de/about`, `/de/press`,
+`/de/imprint`, plus German nav/footer chrome, all reusing the structure above with
+German copy in `home.de.ts` / `pages.de.ts`. Imprint has no separate German module —
+it was already German-only text (a legal notice under German law, nothing to
+translate), so `/de/imprint` reuses the same export as `/imprint`.
+
+`/de/philosophy`, `/de/mission` and `/de/playbook` also redirect, to the
+translated Compendium documents (see below) — Teil 1, Teil 2, Teil 3.
+
+### The wiki content is also translated, as a stopgap
+
+Every wiki-rendered page — all 31 documents across Start here, Compendium,
+Education, Democracy and Economy — now has a German counterpart at `/de/<same path>`.
+This is **not** the real thing. The real thing is next.infra's wiki-bot `translate`
+job, which is off today. Until it is on, `src/data/translations.de.ts` holds a
+one-off machine translation of every document's title and markdown, done once by
+hand from the English in `wiki.json` — not reviewed by a native speaker, not
+reviewed by the people whose words this is. Every German wiki page says so, quietly,
+at the bottom.
+
+How it fits together:
+
+- `translations.de.ts` is keyed by `<collectionSlug>/<docSlug>` and is **not**
+  touched by `scripts/fetch-wiki.mjs` — that script overwrites `wiki.json` from the
+  live wiki on every build, so German text living there would be silently wiped on
+  the next fetch.
+- `src/pages/de/[collection]/index.astro` and `de/[collection]/[doc].astro` mirror
+  the English routes, pulling the German title/markdown instead and only building
+  pages for documents the translation actually covers.
+- `localizeMarkdownLinks()` (`lib/wiki.ts`) rewrites a translated document's own
+  `/compendium/...`-style cross-links to `/de/compendium/...`, so reading a German
+  page never bounces you back to English mid-paragraph.
+- `localeSwap()` (`content/links.ts`) now recognises every translated wiki path, so
+  the header's EN/DE switch and the hreflang alternates work for wiki pages, not
+  just the hand-authored four.
+- Citations, author names and the References bibliography are deliberately **not**
+  translated — a citation is a pointer to a source, not prose.
+- When a new wiki document is added (or the real `translate` job lands), it simply
+  has no `/de/` route until someone adds it to `translations.de.ts` — nothing
+  breaks, the page is just English-only until then.
+
+The EN/DE switch in the header (`localeSwap` in `content/links.ts`) maps each
+bilingual page to its real counterpart (`/about` ↔ `/de/about`, etc.) and falls back
+to the language's home page for anything that only exists in one language — every
+wiki-rendered page, for now.
+
 ## What is not here yet
 
-- **German.** The old site has a full `/de/` mirror; none of it is ported, and the
-  EN/DE switch still points at the old site's German pages. The wiki-bot `translate`
-  job would feed a real German build; see the notes.
+- **A German wiki.** See above — the real fix for the three redirects and for
+  Compendium/mission content in general is turning on translation in the wiki, not
+  anything in this repo.
 - The theme cards on the home page still link to the wiki, as designed, rather than
   to the rendered pages. "Explore" in the nav opens `/compendium`.
 - Search, and any listing of what changed recently.
+- A way for the site to regenerate itself when the wiki changes (manual rebuild
+  today) — open design question, not yet decided.

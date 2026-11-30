@@ -1,0 +1,17 @@
+---
+/** Über uns: deutsche Fassung von about.astro. */
+import Page from "../../layouts/Page.astro";
+import CompendiumPartPage from "../../components/CompendiumPartPage.astro";
+import { getCollection, renderMarkdown, leadOf, getGermanDoc, localizeMarkdownLinks } from "../../lib/wiki";
+
+const collection = getCollection("start")!;
+const docEn = collection.documents.find((d) => d.slug === "about-us")!;
+const de = getGermanDoc("start", docEn.slug)!;
+const doc = { ...docEn, title: de.title };
+const html = renderMarkdown(localizeMarkdownLinks(de.markdown));
+const lead = leadOf(de.markdown, 200);
+---
+
+<Page title={de.title} description={lead} lang="de">
+  <CompendiumPartPage eyebrow="ÜBER UNS" doc={doc} html={html} children={[]} linksHeading="" lang="de" />
+</Page>

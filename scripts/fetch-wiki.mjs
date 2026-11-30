@@ -85,6 +85,15 @@ function stripMentions(markdown) {
   return markdown.replace(/@\[([^\]]*)\]\(mention:\/\/[^)]*\)/g, "$1");
 }
 
+/**
+ * Outline appends a "Please note / This collection is shared publicly..." notice
+ * to every public collection's description. It's platform chrome about the share
+ * itself, not wiki content, so it never ships on the site.
+ */
+function stripPlatformNotice(markdown) {
+  return markdown.replace(/\n{0,2}#{1,6}\s*Please note\b[\s\S]*$/i, "").trim();
+}
+
 async function mirrorImage(url) {
   const hash = createHash("sha256").update(url.split("?")[0]).digest("hex").slice(0, 16);
   const ext = (url.split("?")[0].match(/\.(png|jpe?g|gif|webp|svg)$/i) || [, "png"])[1].toLowerCase();
@@ -202,7 +211,13 @@ async function main() {
       urlId: (doc.url.split("/doc/")[1] || "").split("-").pop(),
       slug: docSlug(doc.url, doc.id),
     }));
-    resolved.push({ collection, share: share.shares[0], tree, docs });
+    resolved.push({
+      collection,
+      share: share.shares[0],
+      description: share.collection?.description || "",
+      tree,
+      docs,
+    });
   }
 
   const failures = missing.filter((m) => m.required);
@@ -243,8 +258,17 @@ async function main() {
 
   const result = { collections: [], documents: [] };
 
-  for (const { collection, share, fetched } of resolved) {
+  for (const { collection, share, description, fetched } of resolved) {
     const entries = [];
+
+    let intro = null;
+    if (description.trim()) {
+      const withoutNotice = stripPlatformNotice(description);
+      const linked = rewriteLinks(stripMentions(withoutNotice), routeByUrlId);
+      const { markdown, images } = await mirrorImages(linked);
+      intro = markdown;
+      log(`intro   ${collection.slug} images=${images}`);
+    }
 
     for (const { doc, info, meta, body, status } of fetched) {
       const linked = rewriteLinks(stripMentions(body), routeByUrlId);
@@ -273,6 +297,7 @@ async function main() {
       title: collection.title,
       wikiTitle: share.sourceTitle,
       wikiUrl: share.url,
+      intro,
       documents: entries,
     });
   }
@@ -288,12 +313,16 @@ async function main() {
 
   const broken = [];
   for (const c of result.collections) {
-    for (const d of c.documents) {
+    const sources = [
+      ...(c.intro ? [{ from: `/${c.slug}`, markdown: c.intro }] : []),
+      ...c.documents.map((d) => ({ from: `/${c.slug}/${d.slug}`, markdown: d.markdown })),
+    ];
+    for (const { from, markdown } of sources) {
       // (?<!!) skips image embeds; mirrored assets are files, not routes.
-      for (const match of d.markdown.matchAll(/(?<!!)\[[^\]]*\]\((\/[^)\s]*)\)/g)) {
+      for (const match of markdown.matchAll(/(?<!!)\[[^\]]*\]\((\/[^)\s]*)\)/g)) {
         const href = match[1].split("#")[0];
         if (href.startsWith("/assets/")) continue;
-        if (!routes.has(href)) broken.push({ from: `/${c.slug}/${d.slug}`, to: href });
+        if (!routes.has(href)) broken.push({ from, to: href });
       }
     }
   }

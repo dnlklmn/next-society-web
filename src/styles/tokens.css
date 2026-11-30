@@ -102,6 +102,11 @@
      an inner highlight and 4px noise. CSS can do the first two; the grain has to
      ride along in the exported PNG or a repeating noise overlay. */
   --ns-shadow-cut-paper: 2px 4px 3px #0a0f0d52;
+
+  /* Card hover elevation. Deliberately not the cut-paper material shadow above:
+     that one is a baked-in material effect (x+y offset, tight blur, visible
+     darkness), this is a lift cue (y-only offset, large soft blur, faint). */
+  --ns-shadow-card-hover: 0 14px 28px -8px #0a0f0d0f;
   --ns-inner-cut-paper: inset 0.7px 0.7px 0.6px #fff5d933;
 }
 

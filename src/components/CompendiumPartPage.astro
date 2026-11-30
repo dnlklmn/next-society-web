@@ -1,0 +1,71 @@
+---
+/**
+ * Philosophy / Mission / Playbook.
+ *
+ * These are real sub-pages again, not redirects into the Compendium's own
+ * three-column reading view. Each renders the Compendium Part's own document as
+ * an introduction — using the same page-head/prose shape as About/Press/Imprint —
+ * and then lists that Part's actual child documents as plain links into the
+ * Compendium, so a reader lands somewhere that reads like "Philosophy", with a
+ * clear way into the Compendium pages that are actually Philosophy.
+ *
+ * The eyebrow is a plain word ("PHILOSOPHY"), matching the convention already set
+ * by About/Press/Imprint ("ABOUT US", "PRESS KIT") — not the numbered "NN / LABEL"
+ * pattern that was removed from the home page. The <h1> stays the wiki document's
+ * real title ("Part 1: Leitmotif"): the site renders the wiki's own words rather
+ * than inventing a different one, same as every other wiki-rendered page.
+ */
+import PageHead from "./PageHead.astro";
+import WikiMeta from "./WikiMeta.astro";
+import type { WikiDocument } from "../lib/wiki";
+
+interface Props {
+  eyebrow: string;
+  doc: WikiDocument;
+  html: string;
+  children: { title: string; href: string }[];
+  linksHeading: string;
+  lang?: "en" | "de";
+  /** Language of the prose itself, when it differs from the page's own `lang`
+   *  (e.g. Imprint: a German legal notice on both the /imprint and /de/imprint
+   *  routes) — set on the article so screen readers switch voice correctly. */
+  contentLang?: "en" | "de";
+}
+const { eyebrow, doc, html, children, linksHeading, lang = "en", contentLang } = Astro.props;
+---
+
+<!-- No lead line here: the document's own opening paragraph is the lead, and it
+     renders a line below as the first line of the prose — showing it twice over
+     would just repeat the same sentence. -->
+<PageHead eyebrow={eyebrow} title={doc.title} />
+
+<div class="bg-paper py-[16px] md:py-[24px]">
+  <div class="ns-container">
+    <article class="ns-prose" lang={contentLang} set:html={html} />
+
+    <div class="max-w-[68ch]">
+      <WikiMeta status={doc.status} reviewed={doc.reviewed} wikiUrl={doc.wikiUrl} lang={lang} />
+    </div>
+
+    {children.length > 0 && (
+      <section class="mt-[56px] max-w-[68ch]">
+        <h2 class="ns-type-dimension font-medium text-ink">{linksHeading}</h2>
+        <ol class="mt-[var(--ns-space-24)] grid list-none gap-px bg-line p-0">
+          {children.map((child) => (
+            <li class="bg-paper">
+              <a
+                href={child.href}
+                class="group flex items-baseline justify-between gap-[var(--ns-space-16)] py-[var(--ns-space-16)] no-underline"
+              >
+                <span class="ns-type-body font-medium text-ink group-hover:underline underline-offset-4">
+                  {child.title}
+                </span>
+                <span aria-hidden="true" class="shrink-0 text-[20px] text-ink-muted transition-transform group-hover:translate-x-1">→</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+  </div>
+</div>

@@ -1,0 +1,23 @@
+---
+import Base from "../../layouts/Base.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SectionHero from "../../components/SectionHero.astro";
+import SectionIdea from "../../components/SectionIdea.astro";
+import SectionThemes from "../../components/SectionThemes.astro";
+import SectionManifesto from "../../components/SectionManifesto.astro";
+import CtaBlock from "../../components/CtaBlock.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import { nav, hero, idea, themes, manifesto, participation, footer, meta } from "../../content/home.de";
+---
+
+<Base title={meta.title} description={meta.description} lang={meta.lang} isLanguageRoot>
+  <SiteHeader nav={nav} lang="de" wikiLabel="Zum Wiki" menuLabel="Menü" />
+  <main id="main">
+    <SectionHero data={hero} />
+    <SectionIdea data={idea} />
+    <SectionThemes data={themes} lang="de" />
+    <SectionManifesto data={manifesto} />
+    <CtaBlock title={participation.title} body={participation.body} actions={participation.actions} />
+  </main>
+  <SiteFooter footer={footer} />
+</Base>

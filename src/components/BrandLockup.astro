@@ -12,10 +12,21 @@ interface Props {
   tone?: "brand" | "light";
   /** small is the header lockup: the full-size one crowds a sticky bar. */
   size?: "default" | "small";
+  /** true renders just "Next." with no second line — the site's own logo, as
+   *  opposed to a mission-branded lockup ("Next." / "Education", ...). */
+  nameOnly?: boolean;
+  lang?: "en" | "de";
   class?: string;
 }
 
-const { brand = "society", tone = "brand", size = "default", class: className = "" } = Astro.props;
+const {
+  brand = "society",
+  tone = "brand",
+  size = "default",
+  nameOnly = false,
+  lang = "en",
+  class: className = "",
+} = Astro.props;
 
 // The mark keeps its 71.094 x 76.619 ratio at every size.
 const markSize =
@@ -26,12 +37,13 @@ const markSize =
 const wordSize = size === "small" ? "ns-type-lockup-sm" : "ns-type-lockup";
 const gap = size === "small" ? "gap-[14px]" : "gap-[20px]";
 
+// "Society" stays untranslated (part of the "Next Society" proper noun, same
+// convention as elsewhere); Education/Democracy/Economy are plain words here,
+// not the "Next.Education"-style proper noun used in prose, so they translate.
 const words = {
-  society: "Society",
-  education: "Education",
-  democracy: "Democracy",
-  economy: "Economy",
-};
+  en: { society: "Society", education: "Education", democracy: "Democracy", economy: "Economy" },
+  de: { society: "Society", education: "Bildung", democracy: "Demokratie", economy: "Wirtschaft" },
+}[lang];
 
 const toneClass =
   tone === "light"
@@ -55,6 +67,6 @@ const toneClass =
   ></span>
   <span class={`${wordSize} ${toneClass}`}>
     <span class="block">Next.</span>
-    <span class="block">{words[brand]}</span>
+    {!nameOnly && <span class="block">{words[brand]}</span>}
   </span>
 </span>

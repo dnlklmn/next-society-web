@@ -1,9 +1,25 @@
 ---
+/** Mission: Compendium "Part 2: Missions". See philosophy.astro / CompendiumPartPage.astro. */
 import Page from "../layouts/Page.astro";
-import DimensionPage from "../components/DimensionPage.astro";
-import { mission } from "../content/pages";
+import CompendiumPartPage from "../components/CompendiumPartPage.astro";
+import { collections, childrenOf, renderMarkdown, leadOf } from "../lib/wiki";
+
+const compendium = collections.find((c) => c.slug === "compendium")!;
+const doc = compendium.documents.find((d) => d.slug === "part-2-missions")!;
+const children = childrenOf(compendium, doc.slug).map((child) => ({
+  title: child.title,
+  href: `/compendium/${child.slug}`,
+}));
+const html = renderMarkdown(doc.markdown);
+const lead = leadOf(doc.markdown);
 ---
 
-<Page title={mission.title} description={mission.lead}>
-  <DimensionPage {...mission} />
+<Page title="Mission" description={lead}>
+  <CompendiumPartPage
+    eyebrow="MISSION"
+    doc={doc}
+    html={html}
+    children={children}
+    linksHeading="Read the pages in this part"
+  />
 </Page>

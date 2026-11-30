@@ -1,0 +1,31 @@
+---
+/**
+ * Same wiki document as /imprint: the legal text is German-only (a notice
+ * under German law has nothing to translate), so this route reuses it
+ * directly rather than duplicating it in docTranslations.
+ */
+import Page from "../../layouts/Page.astro";
+import CompendiumPartPage from "../../components/CompendiumPartPage.astro";
+import { getCollection, renderMarkdown } from "../../lib/wiki";
+
+const collection = getCollection("start")!;
+const doc = collection.documents.find((d) => d.slug === "imprint")!;
+const html = renderMarkdown(doc.markdown);
+---
+
+<Page
+  title={doc.title}
+  description="Impressum von Next. Society, herausgegeben vom Institute of Electronic Business e.V., Berlin."
+  showCta={false}
+  lang="de"
+>
+  <CompendiumPartPage
+    eyebrow="IMPRINT"
+    doc={doc}
+    html={html}
+    children={[]}
+    linksHeading=""
+    lang="de"
+    contentLang="de"
+  />
+</Page>
